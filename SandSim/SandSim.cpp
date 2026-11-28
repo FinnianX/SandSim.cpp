@@ -8,7 +8,7 @@
 #include "raygui.h"
 
 using namespace std;
-const int WIDTH = 1600;
+const int WIDTH = 1920;
 const int HEIGHT = 1000;
 
 Color getRandomColor() {
@@ -29,6 +29,7 @@ public:
     int y;
     Color color;
     particleType type;
+    bool modified = false;
     Sand(int x, int y, Color color, particleType type) {
         this->x = x;
         this->y = y;
@@ -67,18 +68,17 @@ public:
     void update() {
         for (int row = height - 2; row >= 0; row--) {
             for (int col = 0; col < width; col++) {
-                if (sandParticles[row][col].type != NOTHING ) {
-                    bool rightFree = col < width - 1 && sandParticles[row + 1][col + 1].type == NOTHING ? true : false;
-                    bool leftFree = col > 0 && sandParticles[row + 1][col - 1].type == NOTHING ? true : false;
+                if (sandParticles[row][col].type != NOTHING) {
+                    bool rightFree = col < width - 1 && sandParticles[row + 1][col + 1].type == NOTHING && sandParticles[row + 1][col + 1].type == NOTHING ? true : false;
+                    bool leftFree = col > 0 && sandParticles[row + 1][col - 1].type == NOTHING && sandParticles[row + 1][col + -1].type == NOTHING ? true : false;
                     bool preferLeft = GetRandomValue(0, 1) == 0;
-                    //bool straightLeftFree = col > 0 && sandParticles[row][col - 1].type == NOTHING ? true : false;
-                    //bool straightRightFree = col < width - 1 && sandParticles[row][col + 1].type == NOTHING ? true : false;
                     // MOVEMENT HANDLING FOR SAND
                     if (sandParticles[row][col].type == SAND) {
                         if (sandParticles[row + 1][col].type == NOTHING ) {
                             sandParticles[row+1][col] = sandParticles[row][col];
                             sandParticles[row + 1][col].y += 1;
                             sandParticles[row][col].type = NOTHING;
+                            sandParticles[row][col].modified = true;
                         }
                         else if (leftFree && rightFree) {
                             int dir = (GetRandomValue(0, 1) == 0 ? -1 : 1);
@@ -86,6 +86,8 @@ public:
                             sandParticles[row + 1][col + dir].x += dir;
                             sandParticles[row + 1][col + dir].y += 1;
                             sandParticles[row][col].type = NOTHING;
+                            sandParticles[row][col].modified = true;
+
                         }
 
                         else if (leftFree&&preferLeft) {
@@ -93,12 +95,16 @@ public:
                             sandParticles[row + 1][col - 1].x -= 1;
                             sandParticles[row + 1][col - 1].y += 1;
                             sandParticles[row][col].type = NOTHING;
+                            sandParticles[row][col].modified = true;
+
                         }
                         else if (rightFree&&!preferLeft) {
                             sandParticles[row + 1][col + 1] = sandParticles[row][col];
                             sandParticles[row + 1][col + 1].x += 1;
                             sandParticles[row + 1][col + 1].y += 1;
                             sandParticles[row][col].type = NOTHING;
+                            sandParticles[row][col].modified = true;
+
                         }
                     }
                 }
@@ -106,10 +112,10 @@ public:
         }
     }
 };
-const int gridsize = 4;
+const int gridsize = 1;
 int main()
 {
-    Grid test = Grid(400, 250);
+    Grid test = Grid(1920, 1000);
     test.initGrid();
     InitWindow(WIDTH, HEIGHT, "SandSim");
     SetTargetFPS(60);
